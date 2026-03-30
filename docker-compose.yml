@@ -1,0 +1,32 @@
+services:
+  agent:
+    build: .
+    container_name: ${AGENT_NAME:-claude}
+    init: true
+    environment:
+      - CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_CODE_OAUTH_TOKEN}
+      - AGENT_NAME=${AGENT_NAME:-claude}
+      - AGENT_MODEL=${AGENT_MODEL:-sonnet}
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - DISCORD_BOT_TOKEN=${DISCORD_BOT_TOKEN:-}
+    volumes:
+      - agent-claude:/home/node/.claude
+      - agent-workspace:/home/node/workspace
+    deploy:
+      resources:
+        limits:
+          memory: ${MEMORY_LIMIT:-8g}
+          cpus: '${CPU_LIMIT:-8}'
+        reservations:
+          memory: ${MEMORY_RESERVATION:-4g}
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+
+volumes:
+  agent-claude:
+  agent-workspace:
